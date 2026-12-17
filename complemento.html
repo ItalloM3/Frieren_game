@@ -1,0 +1,331 @@
+<!-- ... existing code ... -->
+            portal() {
+                this.playTone(440, 880, 0.25, 'sine', 0.08);
+                setTimeout(() => this.playTone(554, 1108, 0.3, 'triangle', 0.07), 120);
+            },
+            demonDash() {
+                this.playTone(180, 90, 0.14, 'sawtooth', 0.07);
+            },
+            demonCast() {
+                this.playTone(320, 160, 0.18, 'triangle', 0.06);
+            }
+        };
+<!-- ... existing code ... -->
+        let collectibles = [];
+        let projectiles = [];
+        let enemyProjectiles = [];
+        let meleeSlashes = [];
+        let particles = [];
+<!-- ... existing code ... -->
+        // --- CONSTRUÇÃO DAS FASES (DESAFIO AUMENTADO COM DEMÔNIOS) ---
+        function buildStage(index) {
+            platforms = [];
+            enemies = [];
+            collectibles = [];
+            projectiles = [];
+            enemyProjectiles = [];
+            meleeSlashes = [];
+            particles = [];
+            floatingTexts = [];
+            cameraX = 0;
+            seedAmbientMotes();
+
+            if (index === 0) {
+                levelWidth = 1720;
+                platforms.push(
+                    { x: 0, y: 220, w: 260, h: 60 },
+                    { x: 315, y: 220, w: 210, h: 60 },
+                    { x: 585, y: 196, w: 185, h: 84 },
+                    { x: 830, y: 220, w: 255, h: 60 },
+                    { x: 1145, y: 192, w: 205, h: 88 },
+                    { x: 1410, y: 220, w: 310, h: 60 },
+                    { x: 165, y: 162, w: 78, h: 14 },
+                    { x: 390, y: 152, w: 88, h: 14 },
+                    { x: 645, y: 136, w: 84, h: 14 },
+                    { x: 915, y: 152, w: 94, h: 14 },
+                    { x: 1200, y: 132, w: 86, h: 14 }
+                );
+                enemies.push(
+                    { type: 'demon_warrior', x: 185, y: 194, w: 20, h: 26, vx: 1.05, minX: 95, maxX: 250, hp: 5, maxHp: 5, damage: 2, hitTimer: 0, dashCooldown: 0, dashTimer: 0, facing: 1 },
+                    { type: 'mimic', x: 405, y: 200, w: 22, h: 20, vx: 0, minX: 405, maxX: 405, hp: 6, maxHp: 6, damage: 1, open: false, hitTimer: 0, lungeTimer: 0 },
+                    { type: 'demon_mage', x: 675, y: 110, w: 20, h: 26, vx: 0, baseY: 110, hp: 4, maxHp: 4, damage: 1, hitTimer: 0, shootCooldown: 90, facing: -1 },
+                    { type: 'demon_warrior', x: 920, y: 194, w: 20, h: 26, vx: 1.2, minX: 838, maxX: 1075, hp: 6, maxHp: 6, damage: 2, hitTimer: 0, dashCooldown: 0, dashTimer: 0, facing: -1 },
+                    { type: 'demon_mage', x: 1230, y: 106, w: 20, h: 26, vx: 0, baseY: 106, hp: 5, maxHp: 5, damage: 1, hitTimer: 0, shootCooldown: 75, facing: -1 },
+                    { type: 'mimic', x: 1265, y: 172, w: 22, h: 20, vx: 0, minX: 1265, maxX: 1265, hp: 7, maxHp: 7, damage: 1, open: false, hitTimer: 0, lungeTimer: 0 },
+                    { type: 'demon_warrior', x: 1495, y: 194, w: 20, h: 26, vx: 1.25, minX: 1420, maxX: 1590, hp: 6, maxHp: 6, damage: 2, hitTimer: 0, dashCooldown: 0, dashTimer: 0, facing: -1 }
+                );
+                collectibles.push(
+                    { type: 'flower', x: 130, y: 202 },
+                    { type: 'grimoire', x: 198, y: 142 },
+                    { type: 'flower', x: 428, y: 132 },
+                    { type: 'grimoire', x: 682, y: 116 },
+                    { type: 'flower', x: 955, y: 132 },
+                    { type: 'grimoire', x: 1236, y: 112 },
+                    { type: 'flower', x: 1455, y: 202 }
+                );
+                portal = { x: 1620, y: 176, w: 28, h: 44 };
+            } else {
+                levelWidth = 1860;
+                platforms.push(
+                    { x: 0, y: 220, w: 220, h: 60 },
+                    { x: 280, y: 195, w: 160, h: 85 },
+                    { x: 500, y: 220, w: 210, h: 60 },
+                    { x: 770, y: 190, w: 190, h: 90 },
+                    { x: 1020, y: 220, w: 245, h: 60 },
+                    { x: 1325, y: 195, w: 185, h: 85 },
+                    { x: 1570, y: 220, w: 290, h: 60 },
+                    { x: 140, y: 154, w: 72, h: 14 },
+                    { x: 340, y: 132, w: 78, h: 14 },
+                    { x: 560, y: 152, w: 88, h: 14 },
+                    { x: 825, y: 125, w: 88, h: 14 },
+                    { x: 1095, y: 148, w: 92, h: 14 },
+                    { x: 1365, y: 132, w: 82, h: 14 }
+                );
+                enemies.push(
+                    { type: 'demon_warrior', x: 325, y: 169, w: 20, h: 26, vx: 1.3, minX: 285, maxX: 432, hp: 6, maxHp: 6, damage: 2, hitTimer: 0, dashCooldown: 0, dashTimer: 0, facing: -1 },
+                    { type: 'demon_mage', x: 365, y: 106, w: 20, h: 26, vx: 0, baseY: 106, hp: 5, maxHp: 5, damage: 1, hitTimer: 0, shootCooldown: 80, facing: -1 },
+                    { type: 'mimic', x: 590, y: 200, w: 22, h: 20, vx: 0, minX: 590, maxX: 590, hp: 7, maxHp: 7, damage: 1, open: false, hitTimer: 0, lungeTimer: 0 },
+                    { type: 'demon_warrior', x: 815, y: 164, w: 20, h: 26, vx: 1.35, minX: 775, maxX: 952, hp: 7, maxHp: 7, damage: 2, hitTimer: 0, dashCooldown: 0, dashTimer: 0, facing: -1 },
+                    { type: 'demon_mage', x: 855, y: 98, w: 20, h: 26, vx: 0, baseY: 98, hp: 6, maxHp: 6, damage: 1, hitTimer: 0, shootCooldown: 70, facing: -1 },
+                    { type: 'mimic', x: 1125, y: 200, w: 22, h: 20, vx: 0, minX: 1125, maxX: 1125, hp: 8, maxHp: 8, damage: 1, open: false, hitTimer: 0, lungeTimer: 0 },
+                    { type: 'demon_warrior', x: 1375, y: 169, w: 20, h: 26, vx: 1.4, minX: 1330, maxX: 1502, hp: 7, maxHp: 7, damage: 2, hitTimer: 0, dashCooldown: 0, dashTimer: 0, facing: -1 },
+                    { type: 'demon_mage', x: 1630, y: 150, w: 20, h: 26, vx: 0, baseY: 150, hp: 6, maxHp: 6, damage: 1, hitTimer: 0, shootCooldown: 65, facing: -1 }
+                );
+                collectibles.push(
+                    { type: 'flower', x: 168, y: 134 },
+                    { type: 'grimoire', x: 372, y: 112 },
+                    { type: 'flower', x: 598, y: 132 },
+                    { type: 'grimoire', x: 860, y: 105 },
+                    { type: 'flower', x: 1135, y: 128 },
+                    { type: 'grimoire', x: 1398, y: 112 },
+                    { type: 'flower', x: 1650, y: 202 }
+                );
+                portal = { x: 1760, y: 176, w: 28, h: 44 };
+            }
+
+            const cfg = CHARACTERS[currentChar];
+<!-- ... existing code ... -->
+        function takeDamage(fellInPit = false, amount = 1) {
+            if (!player || (player.invuln > 0 && !fellInPit)) return;
+            AudioSys.hurt();
+            player.hp -= amount;
+            player.invuln = 65;
+            screenShake = 7;
+            spawnParticles(player.x + 8, player.y + 14, '#fb7185', 14);
+            if (amount > 1) addFloatingText(player.x - 4, player.y - 10, `-${amount} HP`, '#fb7185');
+            if (fellInPit && player.hp > 0) {
+                player.x = Math.max(40, player.x - 90);
+                player.y = 135;
+                player.vy = 0;
+                player.vx = 0;
+            }
+            updateHUD();
+<!-- ... existing code ... -->
+        function damageEnemy(e, index, dmg, dir = 1, knockback = false) {
+            e.hp -= dmg;
+            e.hitTimer = 7;
+            if (dmg >= 3) { hitstop = 2; screenShake = Math.max(screenShake, 4); }
+            AudioSys.hitEnemy();
+            spawnParticles(e.x + e.w / 2, e.y + e.h / 2, dmg >= 3 ? '#fbbf24' : '#7dd3fc', 10);
+            if (knockback && e.type === 'demon_warrior') {
+                e.x += dir * 16;
+                e.x = Math.max(e.minX, Math.min(e.maxX - e.w, e.x));
+            }
+            if (e.hp <= 0) {
+                const pts = e.type === 'mimic' ? 200 : e.type === 'demon_mage' ? 220 : 250;
+                score += pts;
+                addFloatingText(e.x, e.y - 6, `+${pts}`, '#fbbf24');
+                spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#c084fc', 16);
+                enemies.splice(index, 1);
+                updateHUD();
+            }
+        }
+<!-- ... existing code ... -->
+            if (player.invuln > 0) player.invuln--;
+            if (player.attackTimer > 0) player.attackTimer--;
+
+            mana = Math.min(MAX_MANA, mana + (currentChar === 'fern' ? 0.22 : 0.16));
+
+            const cfg = CHARACTERS[currentChar];
+<!-- ... existing code ... -->
+            for (const e of enemies) {
+                if (e.hitTimer > 0) e.hitTimer--;
+                const dx = (player.x + player.w / 2) - (e.x + e.w / 2);
+                const dy = (player.y + player.h / 2) - (e.y + e.h / 2);
+                const dist = Math.hypot(dx, dy);
+
+                if (e.type === 'demon_warrior') {
+                    if (e.dashCooldown > 0) e.dashCooldown--;
+                    if (e.dashTimer > 0) {
+                        e.dashTimer--;
+                        e.x += e.facing * 2.9;
+                        if (Math.random() > 0.4) spawnParticles(e.x + 10, e.y + 18, '#ef4444', 1);
+                    } else {
+                        e.x += e.vx;
+                        e.facing = e.vx >= 0 ? 1 : -1;
+                        if (Math.abs(dx) < 120 && Math.abs(dy) < 42 && e.dashCooldown <= 0) {
+                            e.facing = dx >= 0 ? 1 : -1;
+                            e.dashTimer = 18;
+                            e.dashCooldown = 95;
+                            AudioSys.demonDash();
+                            addFloatingText(e.x - 4, e.y - 8, '!', '#ef4444');
+                        }
+                    }
+                    if (e.x <= e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+                    if (e.x + e.w >= e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
+                } else if (e.type === 'demon_mage') {
+                    e.y = e.baseY + Math.sin(time * 0.08 + e.x * 0.05) * 3;
+                    e.facing = dx >= 0 ? 1 : -1;
+                    if (e.shootCooldown > 0) e.shootCooldown--;
+                    if (dist < 250 && e.shootCooldown <= 0) {
+                        e.shootCooldown = 105;
+                        const angle = Math.atan2(dy, dx);
+                        const spd = 2.65;
+                        enemyProjectiles.push({
+                            x: e.x + e.w / 2 - 4,
+                            y: e.y + 10,
+                            w: 8, h: 8,
+                            vx: Math.cos(angle) * spd,
+                            vy: Math.sin(angle) * spd,
+                            life: 110
+                        });
+                        AudioSys.demonCast();
+                        spawnParticles(e.x + e.w / 2, e.y + 12, '#a855f7', 6);
+                    }
+                } else {
+                    const near = Math.abs(dx) < 95 && Math.abs(dy) < 45;
+                    e.open = near;
+                    if (near) {
+                        e.lungeTimer = (e.lungeTimer || 0) + 1;
+                        if (e.lungeTimer % 36 === 0 && Math.abs(dx) > 16) {
+                            e.x += Math.sign(dx) * 8;
+                            spawnParticles(e.x + 11, e.y + 18, '#fbbf24', 4);
+                        }
+                    }
+                }
+
+                if (player.invuln <= 0 && player.x + player.w - 2 > e.x && player.x + 2 < e.x + e.w && player.y + player.h > e.y + 2 && player.y < e.y + e.h) {
+                    takeDamage(false, e.damage || 1);
+                }
+            }
+
+            // Projéteis sombrios dos Demônios Magos
+            for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+                const ep = enemyProjectiles[i];
+                ep.x += ep.vx;
+                ep.y += ep.vy;
+                ep.life--;
+                if (player.invuln <= 0 && ep.x < player.x + player.w && ep.x + ep.w > player.x && ep.y < player.y + player.h && ep.y + ep.h > player.y) {
+                    takeDamage(false, 1);
+                    spawnParticles(ep.x + 4, ep.y + 4, '#ef4444', 8);
+                    enemyProjectiles.splice(i, 1);
+                    continue;
+                }
+                if (ep.life <= 0) enemyProjectiles.splice(i, 1);
+            }
+
+            for (let i = collectibles.length - 1; i >= 0; i--) {
+<!-- ... existing code ... -->
+            // Inimigos detalhados (Demônios e Mimics)
+            for (const e of enemies) {
+                const ex = Math.floor(e.x - cameraX);
+                const ey = Math.floor(e.y);
+                if (e.hitTimer > 0) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(ex, ey, e.w, e.h);
+                } else if (e.type === 'demon_warrior') {
+                    // Aura sombria
+                    ctx.fillStyle = 'rgba(127, 29, 29, 0.25)';
+                    ctx.fillRect(ex - 2, ey - 2, e.w + 4, e.h + 4);
+                    // Chifres escuros
+                    ctx.fillStyle = '#1e1b4b';
+                    ctx.fillRect(ex + 3, ey - 3, 3, 5);
+                    ctx.fillRect(ex + 14, ey - 3, 3, 5);
+                    // Cabeça pálida / sombra
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(ex + 5, ey + 2, 10, 7);
+                    // Olhos vermelhos brilhantes
+                    ctx.fillStyle = '#ef4444';
+                    if (e.facing >= 0) ctx.fillRect(ex + 10, ey + 4, 3, 2);
+                    else ctx.fillRect(ex + 7, ey + 4, 3, 2);
+                    // Capa escura e armadura
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(ex + 2, ey + 9, 16, 17);
+                    ctx.fillStyle = '#4c1d95';
+                    ctx.fillRect(ex + 4, ey + 10, 12, 12);
+                    // Espada/Lança sombria
+                    ctx.fillStyle = '#dc2626';
+                    const sx = e.facing >= 0 ? ex + 18 : ex - 4;
+                    ctx.fillRect(sx, ey + 6, 4, 15);
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.fillRect(sx + 1, ey + 7, 1, 13);
+                } else if (e.type === 'demon_mage') {
+                    // Aura roxa flutuante
+                    ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+                    ctx.fillRect(ex - 3, ey - 2, e.w + 6, e.h + 4);
+                    // Chifres curvados
+                    ctx.fillStyle = '#3b0764';
+                    ctx.fillRect(ex + 2, ey - 4, 3, 6);
+                    ctx.fillRect(ex + 15, ey - 4, 3, 6);
+                    // Capuz e manto escuro
+                    ctx.fillStyle = '#1e1b4b';
+                    ctx.fillRect(ex + 3, ey + 1, 14, 24);
+                    ctx.fillStyle = '#581c87';
+                    ctx.fillRect(ex + 5, ey + 9, 10, 13);
+                    // Olhos violeta brilhantes
+                    ctx.fillStyle = '#f0abfc';
+                    ctx.fillRect(ex + 6, ey + 5, 2, 2);
+                    ctx.fillRect(ex + 12, ey + 5, 2, 2);
+                    // Orbe mágico flutuando
+                    ctx.fillStyle = '#e879f9';
+                    ctx.fillRect(e.facing >= 0 ? ex + 18 : ex - 3, ey + 10 + Math.sin(time * 0.2) * 2, 4, 4);
+                } else {
+                    // Mimic (baú de madeira, ferro e ouro)
+                    ctx.fillStyle = '#451a03';
+                    ctx.fillRect(ex, ey + 4, e.w, e.h - 4);
+                    ctx.fillStyle = '#92400e';
+                    ctx.fillRect(ex + 2, ey + 6, e.w - 4, e.h - 8);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fillRect(ex, ey + 11, e.w, 3);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(ex + 9, ey + 10, 4, 5);
+                    if (e.open) {
+                        const chomp = Math.floor(time / 5) % 2;
+                        ctx.fillStyle = '#7f1d1d';
+                        ctx.fillRect(ex + 1, ey - chomp, e.w - 2, 9);
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillRect(ex + 4, ey + 2 - chomp, 3, 2);
+                        ctx.fillRect(ex + 15, ey + 2 - chomp, 3, 2);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(ex + 4, ey + 7 - chomp, 2, 3);
+                        ctx.fillRect(ex + 10, ey + 7 - chomp, 2, 3);
+                        ctx.fillRect(ex + 16, ey + 7 - chomp, 2, 3);
+                    }
+                }
+
+                // Barra de vida acima do inimigo quando atingido
+                if (e.hp < e.maxHp) {
+                    const bw = e.w;
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(ex, ey - 7, bw, 4);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(ex + 1, ey - 6, Math.max(0, Math.floor((e.hp / e.maxHp) * (bw - 2))), 2);
+                }
+            }
+
+            if (player) drawPlayer(player);
+
+            // Projéteis sombrios inimigos
+            for (const ep of enemyProjectiles) {
+                const epx = Math.floor(ep.x - cameraX);
+                const epy = Math.floor(ep.y);
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.35)';
+                ctx.fillRect(epx - 2, epy - 2, ep.w + 4, ep.h + 4);
+                ctx.fillStyle = '#9333ea';
+                ctx.fillRect(epx, epy, ep.w, ep.h);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(epx + 2, epy + 2, ep.w - 4, ep.h - 4);
+            }
+
+            // Feitiços e VFX aprimorados
+<!-- ... existing code ... -->
