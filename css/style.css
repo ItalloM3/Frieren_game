@@ -1,0 +1,96 @@
+/* ==========================================================
+   Sousou no Frieren - Jornada em Pixel
+   Visual geral, botões, HUD, cartas de personagem e touch.
+   (Utilitários de layout/responsividade vêm do Tailwind via CDN
+   e das classes aplicadas no index.html: sm:, md:, etc.)
+   ========================================================== */
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #020617 100%);
+    color: #f8fafc;
+    font-family: 'Press Start 2P', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+}
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #1e293b;
+}
+.pixel-btn {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff;
+    border: 3px solid #e0f2fe;
+    box-shadow: 0 4px 0 #0c4a6e, 0 8px 18px rgba(14, 165, 233, 0.35);
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+}
+.pixel-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+.pixel-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0c4a6e;
+}
+.touch-btn {
+    background: rgba(15, 23, 42, 0.72);
+    border: 2px solid rgba(125, 211, 252, 0.55);
+    color: #e0f2fe;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    touch-action: manipulation;
+    transition: background 0.08s, border-color 0.08s, transform 0.08s;
+}
+.touch-btn:active {
+    background: rgba(56, 189, 248, 0.5);
+    border-color: #ffffff;
+    transform: scale(0.95);
+}
+.char-card {
+    background: rgba(15, 23, 42, 0.82);
+    border: 2px solid rgba(148, 163, 184, 0.45);
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    cursor: pointer;
+}
+.char-card:hover {
+    transform: translateY(-2px);
+    border-color: #7dd3fc;
+}
+.char-card.active {
+    border-color: #fbbf24;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    background: rgba(30, 41, 59, 0.96);
+}
+.hud-portrait {
+    pointer-events: auto;
+    cursor: pointer;
+    border: 2px solid rgba(148, 163, 184, 0.5);
+    background: rgba(15, 23, 42, 0.82);
+    transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+}
+.hud-portrait:hover {
+    border-color: #7dd3fc;
+}
+.hud-portrait.active {
+    border-color: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+    transform: scale(1.06);
+}
